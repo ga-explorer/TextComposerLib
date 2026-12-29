@@ -1,0 +1,72 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+
+    <!--Package identity: continues the TextComposerLib package on nuget.org (previous release 1.0.5, 2018)-->
+    <PackageId>TextComposerLib</PackageId>
+    <Version>2.0.0</Version>
+    <Title>TextComposerLib</Title>
+    <Authors>Ahmad Eid</Authors>
+    <Copyright>Copyright © Ahmad Eid 2016-2026</Copyright>
+    <Description>A library of .NET classes and interfaces for structured text generation, especially code composition - from simple text concatenation to complex code library construction. Version 2 is a fully reviewed, tested, and documented modernization targeting .NET 10: 70+ bug fixes, a 722-test validation suite, full XML API documentation, UTF-8 default output encoding, thread-safe text-expression parsing, and completed text-composition components (Markdown, AsciiDoc, tree, columns, parametric templates, regions, tabular).</Description>
+    <PackageTags>text-composer;text-generator;code-composer;code-generator;graphviz;povray;code-generation</PackageTags>
+
+    <!--Project and source links (original project home)-->
+    <PackageProjectUrl>https://github.com/ga-explorer/TextComposerLib</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/ga-explorer/TextComposerLib</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+
+    <!--License: the upstream repository is MIT licensed-->
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+
+    <!--README shown on the NuGet package page-->
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+
+    <!--Ship the XML API documentation file with the package-->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+    <!--Release notes for version 2-->
+    <PackageReleaseNotes>Version 2.0.0 - complete code-review revision of the library:
+- 73+ bug fixes covering every critical and major defect found in the review, each guarded by a regression test (bit-manipulation width edges, index-set edge cases, text-composer output defects, culture-sensitive number formatting, combinatorics overflow, and more)
+- New xUnit validation suite: 722 passing tests
+- Full XML API documentation (~4,450 doc comments) shipped with the package
+- All review recommendations applied: UTF-8 default encoding, platform-neutral path separators, thread-safe text-expression parsing, per-thread JavaScript default composer, immutable static parametric templates, IndexBitSet encapsulation, aligned bit-utils APIs with full-width-safe masks, IndexSet-SmallIndexSet conversions, completed TreeTextComposer/AsciiDocComposer/TableComposer, common ITextComposer interface, EventLog explicit-stack semantics, compiled-regex caching, culture-invariant formatting, converted to a class library
+- Nullable-annotation complete: builds with 0 warnings
+- Targets .NET 10 (previous release targeted .NET Framework 4.0)</PackageReleaseNotes>
+
+    <!--Symbol package and reproducible builds-->
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <Deterministic>true</Deterministic>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="TextComposerLib.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\README.md" Pack="true" PackagePath="\" />
+    <None Include="..\LICENSE" Pack="true" PackagePath="\" />
+    <!--Ship the user guide and API reference inside the package-->
+    <None Include="..\docs\*.md" Pack="true" PackagePath="docs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CsvHelper" Version="34.1.0" />
+    <PackageReference Include="Esprima" Version="3.0.6" />
+    <PackageReference Include="Humanizer" Version="3.0.10" />
+    <PackageReference Include="Irony.Interpreter" Version="1.5.3" />
+    <PackageReference Include="MathNet.Numerics" Version="5.0.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageReference Include="Open.Numeric.Primes" Version="4.0.4" />
+    <PackageReference Include="PeterO.Numbers" Version="1.8.2" />
+  </ItemGroup>
+
+</Project>

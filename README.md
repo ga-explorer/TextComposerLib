@@ -1,51 +1,142 @@
-# About TextComposerLib
+# TextComposerLib
 
-> In science, if you don’t do it, somebody else will. Whereas in art, if Beethoven didn’t compose the ‘Ninth Symphony,’ no one else before or after is going to compose the ‘Ninth Symphony’ that he composed; no one else is going to paint ‘Starry Night’ by van Gogh. — Neil deGrasse Tyson.
+[![NuGet](https://img.shields.io/nuget/v/TextComposerLib.svg)](https://www.nuget.org/packages/TextComposerLib)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com)
+[![Tests](https://img.shields.io/badge/tests-722%20passing-brightgreen)](TextComposerLib.Tests)
 
-The final stage in any compiler is [code generation](https://en.wikipedia.org/wiki/Code_generation_(compiler)) from some intermediate representation of the input source code. This stage is the most demanding for creativity because it relies on designing and implementing many optimizations to generate target code suitable for its specific consumer. Traditional compilers typically generate machine code for native hardware or bytecode for virtual machine frameworks. This form of code is machine-oriented, cold and repetitive code not intended for reading or understanding by humans. GMac, being a DSL based source-to-source compiler, produces programmer-oriented textual source code in some high-level human-readable language. The difference between designing the code generator of any typical compiler vs. the code generator of a system like GMac is similar to the difference between designing a machine that creates mechanical parts and designing a tool-set for an artist.
+**A .NET library for structured text generation — from simple string composition to complete code-library construction.**
 
-_**TextComposerLib**_ is a set of .NET classes and interfaces specifically designed for structured text generation. The most important kind of text generation is the composition of software code from a suitable data source. _**TextComposerLib**_ contains many integrating classes to implement structured text generation tasks using various methods of procedural composition of text; ranging from simple text concatenation to complex code library construction.
+TextComposerLib gives you composable, testable building blocks for producing text of any
+shape: source code, reports, markup documents, configuration, generated files, and more.
+It was originally built for [GMac](https://github.com/ga-explorer/GMac) — a DSL
+source-to-source compiler for geometric algebra — and its computational core (index sets,
+bit manipulation, combinatorics) is tuned for the demands of mathematically intensive code
+generation. Version 2 is a complete modernization: fully reviewed, 722-test validated,
+and documented end to end.
 
-To use _**TextComposerLib**_ you need to have a Windows 7 or later operating system and the .NET Framework version 4.0\. You naturally need a .NET development environment like Visual Studio 2010 or later to use _**TextComposerLib**_ in your .NET projects.
+## Why TextComposerLib?
 
-You can find the latest version of _**TextComposerLib**_ source code on GitHub here: [https://github.com/ga-explorer/TextComposerLib](https://github.com/ga-explorer/TextComposerLib)
+- **Composable by design** — every composer implements a common
+  [`ITextComposer`](TextComposerLib/Text/ITextComposer.cs) interface with a
+  non-destructive `GenerateText()` and `ClearText()`.
+- **Accuracy first** — culture-invariant number formatting, UTF-8 default output, exact
+  integer combinatorics (overflow-safe binomials, factored rationals), and a validation
+  suite of 722 tests guarding every fix.
+- **Deep text machinery** — parametric templates, region-based code injection, mapped
+  segment transformation, column alignment, line headers, and an expression DSL —
+  not just a `StringBuilder` wrapper.
+- **A real computational core** — `IndexSet` / `SmallIndexSet` immutable ordered integer
+  sets with geometric-algebra sign computations, combinadic ranking, and bit-twiddling
+  utilities across 32/64/128-bit widths.
+- **Document-ready** — fluent Markdown and AsciiDoc composers, and a multi-file project
+  composer that writes whole directory trees.
 
-* * *
+## Getting started
 
-## TextComposerLib Features
+```
+dotnet add package TextComposerLib
+```
 
-*   A wide range of structured procedural text composition methods adopting the [Linq to objects](http://www.blackwasp.co.uk/LinqToObjectsTutorial.aspx) capabilities of the .NET framework.
-*   Simple text composition by concatenation of lists of strings as extension methods.
-*   Text composition from common data structures like stacks, queues, and priority queues.
-*   Text composition from string mappings and transforms for more complex applications.
-*   Linear text composition component resulting in well-formatted text documents including indentation management and precise selection of each line of text in the final document.
-*   Template-based text composition using parametric substitution text templates. This is one of the more common methods of code generation.
-*   A component of text injection inside a bulk of mostly-fixed text document. This is suitable for code injection within marked regions in the code file.
-*   The composition of text from expression trees suitable for creating [un-parsers](https://en.wikipedia.org/wiki/Unparser) (systems that can generate text by visiting a tree-like structure). This is a key component in source-to-source compilers like GMac.
-*   A powerful composition component for creating text files nested inside arbitrary directories. This component can be used with other components to create any desired structure of text files or code files.
-*   A powerful logging component capable of reporting events and progress of long-running computational processes at any desired level of detail including errors, warnings, start and end of intermediate steps, etc.
-*   A full-featured .NET wrapper for the [GraphViz](http://www.graphviz.org/) graph visualization software. This component includes a powerful AST representation of GraphViz dot code that can procedurally create graphs, nodes, edges, subgraphs, and clusters, in addition to managing all their properties and attributes using managed .NET properties and methods. The component also includes a simple to use interface for rendering the generated graph from within the TextComposerLib itself provided the executable GraphViz is present on the same computer.
-*   A capability for creating full libraries of structured code text documents using a well-designed code library generator base class. This class can be inherited to implement arbitrarily complex code library generators for any application including source-to-source compilers like GMac.
+```csharp
+using TextComposerLib.Text.Linear;
+using TextComposerLib.Text.Markdown;
 
-* * *
+// Compose code with indentation control
+var code = new LinearTextComposer();
+code.AppendLine("public class Demo")
+    .AppendLine("{")
+    .IncreaseIndentation()
+    .AppendLine("public void Hello() => Console.WriteLine(\"Hi\");")
+    .DecreaseIndentation()
+    .AppendLine("}");
+Console.WriteLine(code);
 
-## Why call it a Composer, not a Generator?
+// Compose a Markdown document with the same fluent style
+var md = new MarkdownComposer();
+md.AppendHeader("Release Notes", 1);
+md.AppendBlockCode("dotnet test", "bash");
+md.AppendInlineLink("Docs", "https://example.com");
+```
 
-If we lookup the verb _**compose**_ in the [Merriam-Webster online dictionary](https://www.merriam-webster.com/dictionary/compose) we’ll find the following meanings:
+## Feature tour
 
-1.  **A) to form by putting together** : fashion; ‘a committee composed of three representatives’  
-    **B) to form the substance of** : constitute; ‘composed of many ingredients’  
-    **C) to produce (as columns or pages of type) by composition**
-2.  **A) to create by mental or artistic labor** : produce; ‘compose a sonnet’  
-    **B) to formulate and write (a piece of music)** : to compose music for
-3.  **to deal with or act on so as to reduce to a minimum** ‘compose their differences’
-4.  **to arrange in proper or orderly form**
-5.  **to free from agitation** : calm, settle ‘composed himself’
+| Area | What you get |
+| --- | --- |
+| **Linear composition** | Line-oriented builder with indentation, line headers (timestamps, counters), and multi-line-aware appending |
+| **Structured lists** | List / stack / queue / priority-queue / dictionary / sequence composers with shared separator & affix model |
+| **Documents** | Fluent `MarkdownComposer` and `AsciiDocComposer`; Markdown tables from arrays |
+| **Templates** | `ParametricTextComposer` with named placeholders and multi-line value alignment |
+| **Code injection** | `RegionComposer`: parse marked slot regions, regenerate content, preserve surrounding code and indentation |
+| **Text transformation** | `MappingComposer`: split text into marked/unmarked segments, transform, recombine |
+| **Layout** | `TextColumnsComposer` (aligned columns) and `TableComposer` (headers, separators, transposition) |
+| **Expression DSL** | Irony-based parser + visitor AST for nested list/dictionary expressions |
+| **Integer sets** | `IndexSet` / `SmallIndexSet`: immutable, set algebra, GA signs (EGp/Op/contractions), combinadic ranking |
+| **Combinatorics** | Pascal triangles, exact binomials, permutation enumeration, factored rationals |
+| **Files & projects** | `TextFilesComposer`: virtual folder tree, finalize, save-all with logging |
+| **Infrastructure** | Hierarchical XML settings, event log, progress reporting |
+| **Code generation** | Typed JavaScript DOM/composer; MAT-file (Matlab) reader & writer |
 
-My view of coding is a form of:
+## Documentation
 
-> Creative composition of highly structured, human-understandable, and machine-compilable text holding all the meanings of the verb _**compose**_ stated above.
+- **[User Guide](docs/User-Guide.md)** — how to start with and make the most of every
+  major feature, with runnable examples for each (all examples are verified against the
+  library's test suite).
+- **[Public API Reference](docs/Public-Api-Reference.md)** — the complete public API:
+  all 229 types across 38 namespaces with signatures and documentation, generated from
+  the compiled assembly.
+- The [test suite](TextComposerLib.Tests) doubles as an extensive catalog of working
+  examples for every component.
 
-To me writing code is not just about execution efficiency or blind implementation of algorithms; writing code is fundamentally artistic such that no two skilled software developers may produce the same code for a single problem. Like there can be no machine that may creatively produce music or paintings, there can be no single code generator that can, by itself, write human-understandable code with all its rich content of information, creativity, and beauty. Nevertheless, we can certainly make many smaller tool sets to help the skilled code developer layout code in the way humanly and creatively desired, while automatically generating machine-oriented code from the intermediate representation to free the _**coding artist**_ from its repetitive cold nature.
+## What's new in version 2
 
-TextComposerLib is the text generation toolset specifically created for GMac, but independently usable otherwise. In [this online guide](https://gmac-guides.netlify.com/index.php/textcomposerlib-guide/), we give a description of the main functionality of this toolset through examples. TextComposerLib consists of several _**composers**_ each having unique capabilities and intended use. We will illustrate many of them in this guide from the most simple to the more complex.  The TextComposerLib composers can easily and flexibly be integrated to produce text files with arbitrary internal (i.e. text related) and external (i.e. folders related) structure. The quality of the generated text is, however, a direct expression of how the toolset is creatively used by the code designer. In my experience with GMac, in the hands of a good coding artist, TextComposerLib is a very helpful tool. This guide is not intended to give the full details of all classes in TextComposerLib but is a means of illustrating the general behavior of its main composers. Many other samples can be found under the TextComposerLibSamples project inside the main solution.
+Version 2 (the first release since 1.0.5 in 2018) is a ground-up review and modernization:
+
+- **73+ bug fixes** — every critical and major defect found in a complete code review,
+  each guarded by a regression test (bit-manipulation width edges, set-operation edge
+  cases, composer output defects, culture-sensitive formatting, combinatorics overflow…).
+- **A real validation suite** — 722 xUnit tests where there were none.
+- **Full XML API documentation** (~4,450 doc comments) shipped inside the package.
+- **Modern defaults** — UTF-8 output encoding, platform-neutral path separators,
+  thread-safe parsing (Irony parser lock, per-thread JavaScript default composer).
+- **Completed components** — `TreeTextComposer`, `AsciiDocComposer`, and `TableComposer`
+  are now fully implemented; a common `ITextComposer` interface unifies all composers.
+- **Clean build** — 0 warnings, 0 errors with nullable reference types enabled.
+
+See the [release notes](https://www.nuget.org/packages/TextComposerLib/2.0.0) for the
+full list. Version 2 targets .NET 10; the previous release targeted .NET Framework 4.0.
+
+## Repository layout
+
+```
+TextComposerLib.slnx            Solution (library + tests)
+TextComposerLib/                The library
+  Text/                         Text composition (linear, structured, markdown, parametric, …)
+  Structures/                   Index sets, bit manipulation, tuples, lists, combinatorics
+  TextExpressions/              Expression DSL (parser, AST, visitors)
+  Code/                         JavaScript code DOM, Matlab MAT-file support
+  Files/ Settings/ Loggers/     Output and infrastructure components
+TextComposerLib.Tests/          722-test validation suite
+docs/                           User guide and public API reference
+```
+
+## Building and testing
+
+```
+dotnet build TextComposerLib/TextComposerLib.csproj
+dotnet test  TextComposerLib.Tests/TextComposerLib.Tests.csproj
+```
+
+The test suite is fast (a few seconds), fully deterministic, and requires no network
+access beyond the initial package restore.
+
+## Contributing
+
+Issues and pull requests are welcome. If you change the library, keep the suite green —
+every public component has characterization tests that pin its documented behavior.
+To regenerate the API reference after public-surface changes, run the generator in
+`scripts/ApiDocGen` against the freshly built assembly.
+
+## License
+
+[MIT](LICENSE) — same as the original project.

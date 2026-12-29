@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="TextComposerLib/TextComposerLib.csproj" />
+  <Project Path="TextComposerLib.Tests/TextComposerLib.Tests.csproj" />
+</Solution>
