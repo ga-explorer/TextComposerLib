@@ -230,6 +230,35 @@ public class MarkdownComposer :
     }
 
     /// <summary>
+    /// Append a multi-line Markdown blockquote as full lines at a new line: each line is
+    /// prefixed with "&gt; " and empty lines render as just "&gt;"
+    /// </summary>
+    /// <param name="lines">The quoted text lines</param>
+    /// <returns>This composer</returns>
+    public MarkdownComposer AppendBlockquoteLines(params string[] lines)
+    {
+        if (lines is null || lines.Length == 0) return this;
+
+        foreach (var line in lines)
+            AppendLineAtNewLine(string.IsNullOrEmpty(line) ? ">" : "> " + line);
+
+        return this;
+    }
+
+    /// <summary>
+    /// Append a nested Markdown blockquote line with the given nesting level, like "&gt;&gt; text" at level 2
+    /// </summary>
+    /// <param name="text">The quoted text</param>
+    /// <param name="level">The nesting level of the blockquote in the 1..6 range</param>
+    /// <returns>This composer</returns>
+    public MarkdownComposer AppendNestedBlockquote(string text, int level = 1)
+    {
+        Append(text.ToMarkdownBlockquote(level));
+
+        return this;
+    }
+
+    /// <summary>
     /// Append a Markdown horizontal rule of '-' characters as a full line at a new line
     /// </summary>
     /// <param name="n">The number of rule characters (values below 3 are raised to 3)</param>
@@ -277,5 +306,93 @@ public class MarkdownComposer :
         return this;
     }
 
+    /// <summary>
+    /// Append a Markdown bullet list item at a new line, with nesting level support
+    /// </summary>
+    /// <param name="text">The item text</param>
+    /// <param name="level">The nesting level of the item in the 1..6 range</param>
+    /// <returns>This composer</returns>
+    public MarkdownComposer AppendBulletItem(string text, int level = 1)
+    {
+        AppendLineAtNewLine(text.ToMarkdownBulletItem(level));
 
+        return this;
+    }
+
+    /// <summary>
+    /// Append a Markdown ordered list item at a new line, with numbering and nesting level support
+    /// </summary>
+    /// <param name="text">The item text</param>
+    /// <param name="number">The item number rendered before the dot</param>
+    /// <param name="level">The nesting level of the item in the 1..6 range</param>
+    /// <returns>This composer</returns>
+    public MarkdownComposer AppendOrderedItem(string text, int number = 1, int level = 1)
+    {
+        AppendLineAtNewLine(text.ToMarkdownOrderedItem(number, level));
+
+        return this;
+    }
+
+    /// <summary>
+    /// Append a GFM task list item at a new line, with completion state and nesting level support
+    /// </summary>
+    /// <param name="text">The item text</param>
+    /// <param name="isCompleted">Render the checked "[x]" marker instead of the unchecked "[ ]" marker</param>
+    /// <param name="level">The nesting level of the item in the 1..6 range</param>
+    /// <returns>This composer</returns>
+    public MarkdownComposer AppendTaskItem(string text, bool isCompleted = false, int level = 1)
+    {
+        AppendLineAtNewLine(text.ToMarkdownTaskItem(isCompleted, level));
+
+        return this;
+    }
+
+    /// <summary>
+    /// Append a Markdown hard line break marker (two trailing spaces) at the end of the
+    /// current line WITHOUT a new line; the caller adds the new line
+    /// </summary>
+    /// <returns>This composer</returns>
+    public MarkdownComposer AppendLineBreak()
+    {
+        Append(MarkdownUtils.ToMarkdownLineBreak());
+
+        return this;
+    }
+
+    /// <summary>
+    /// Append a Markdown footnote reference like [^label]
+    /// </summary>
+    /// <param name="label">The footnote label</param>
+    /// <returns>This composer</returns>
+    public MarkdownComposer AppendFootnoteReference(string label)
+    {
+        Append(label.ToMarkdownFootnoteReference());
+
+        return this;
+    }
+
+    /// <summary>
+    /// Append a Markdown footnote definition like [^label]: text as a full line at a new line
+    /// </summary>
+    /// <param name="label">The footnote label</param>
+    /// <param name="text">The footnote text</param>
+    /// <returns>This composer</returns>
+    public MarkdownComposer AppendFootnote(string label, string text)
+    {
+        AppendLineAtNewLine(label.ToMarkdownFootnote(text));
+
+        return this;
+    }
+
+    /// <summary>
+    /// Append the given text with its Markdown special characters backslash-escaped so it renders literally
+    /// </summary>
+    /// <param name="text">The text to escape and append</param>
+    /// <returns>This composer</returns>
+    public MarkdownComposer AppendEscaped(string text)
+    {
+        Append(text.ToMarkdownEscaped());
+
+        return this;
+    }
 }

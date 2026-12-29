@@ -1,6 +1,6 @@
 # TextComposerLib — Public API Reference
 
-Generated from `TextComposerLib.dll` (version 2.0.0.0, .NET 10).
+Generated from `TextComposerLib.dll` (version 2.1.0.0, .NET 10).
 Every public type and member is listed with its signature and documentation summary.
 
 ## Contents
@@ -27,7 +27,7 @@ Every public type and member is listed with its signature and documentation summ
 - [`TextComposerLib.Structures.SubArray`](#textcomposerlib-structures-subarray) (2 types)
 - [`TextComposerLib.Structures.Tuples`](#textcomposerlib-structures-tuples) (24 types)
 - [`TextComposerLib.Text`](#textcomposerlib-text) (2 types)
-- [`TextComposerLib.Text.AsciiDoc`](#textcomposerlib-text-asciidoc) (1 types)
+- [`TextComposerLib.Text.AsciiDoc`](#textcomposerlib-text-asciidoc) (2 types)
 - [`TextComposerLib.Text.Attributes`](#textcomposerlib-text-attributes) (2 types)
 - [`TextComposerLib.Text.Columns`](#textcomposerlib-text-columns) (4 types)
 - [`TextComposerLib.Text.Linear`](#textcomposerlib-text-linear) (2 types)
@@ -12477,9 +12477,39 @@ public AsciiDocComposer Append(string text)
 Append the given text directly. Hides the base `Append(String)` to return the more derived `AsciiDocComposer` type so the AsciiDoc fluent helpers remain reachable when chaining.
 
 ```csharp
-public AsciiDocComposer AppendBlockCode(string codeText)
+public AsciiDocComposer AppendAdmonitionBlock(string admonition, string[] lines)
 ```
-Append an AsciiDoc fenced code block delimited by '----' lines. The block starts at a new line and the closing fence is followed by a new line, so any text appended afterwards starts on a new line
+Append an AsciiDoc admonition block: a '[ADMONITION]' attribute line (with the admonition keyword upper-cased) followed by an '====' fenced block containing the given lines. A null or empty lines array emits nothing
+
+```csharp
+public AsciiDocComposer AppendAnchor(string id, string reftext = "")
+```
+Append an AsciiDoc anchor (reference target) line like "[[id,reftext]]" as a full line at a new line. An empty reftext renders just "[[id]]"
+
+```csharp
+public AsciiDocComposer AppendAttribute(string name, string value)
+```
+Append an AsciiDoc document attribute line like ":name: value" as a full line at a new line. An empty value renders just ":name:"
+
+```csharp
+public AsciiDocComposer AppendAttributeReference(string name)
+```
+Append an AsciiDoc document attribute reference like "{name}"
+
+```csharp
+public AsciiDocComposer AppendBlockCode(string codeText, string langName = "")
+```
+Append an AsciiDoc fenced code block delimited by '----' lines, optionally introduced by a '[source,lang]' attribute line when a language name is given. The block starts at a new line and the closing fence is followed by a new line, so any text appended afterwards starts on a new line
+
+```csharp
+public AsciiDocComposer AppendBlockquoteLines(string[] lines)
+```
+Append an AsciiDoc blockquote block delimited by '____' lines containing the given lines. A null or empty lines array emits nothing
+
+```csharp
+public AsciiDocComposer AppendBlockTitle(string title)
+```
+Append an AsciiDoc block title line like ".Title" as a full line at a new line
 
 ```csharp
 public AsciiDocComposer AppendBold(string text)
@@ -12492,9 +12522,44 @@ public AsciiDocComposer AppendBulletItem(string text, int level = 1)
 Append an AsciiDoc bullet list item line like "* item" as a full line at a new line. Nested items use several '*' characters, for example "** item" at level 2
 
 ```csharp
+public AsciiDocComposer AppendCaution(string text)
+```
+Append a single-line AsciiDoc caution admonition like "CAUTION: text" as a full line at a new line
+
+```csharp
+public AsciiDocComposer AppendChecklistItem(string text, bool isCompleted = false, int level = 1)
+```
+Append an AsciiDoc checklist (task list) item line like "* [x] item" or "* [ ] item" as a full line at a new line, with bullet markers repeated per nesting level like `AppendBulletItem(String, Int32)`
+
+```csharp
+public AsciiDocComposer AppendComment(string text)
+```
+Append an AsciiDoc single-line comment like "// text" as a full line at a new line
+
+```csharp
+public AsciiDocComposer AppendCommentBlock(string[] lines)
+```
+Append an AsciiDoc comment block delimited by '////' lines containing the given lines. A null or empty lines array emits nothing
+
+```csharp
+public AsciiDocComposer AppendExampleBlock(string[] lines)
+```
+Append an AsciiDoc example block delimited by '====' lines containing the given lines. A null or empty lines array emits nothing
+
+```csharp
+public AsciiDocComposer AppendFootnote(string text)
+```
+Append an AsciiDoc footnote like "footnote:[text]"
+
+```csharp
 public AsciiDocComposer AppendHeading(string text, int level = 1)
 ```
 Append an AsciiDoc section heading line like "= Section", "== Section", ... as a full line at a new line. The level is the number of '=' characters (clamped to the 1..6 range); level 1 renders "= Section" and level 2 renders "== Section"
+
+```csharp
+public AsciiDocComposer AppendHighlight(string text)
+```
+Append the given text wrapped with AsciiDoc highlight markers, for example "#text#"
 
 ```csharp
 public AsciiDocComposer AppendHorizontalRule()
@@ -12502,9 +12567,29 @@ public AsciiDocComposer AppendHorizontalRule()
 Append an AsciiDoc horizontal rule line of three single-quote characters ("'''") as a full line at a new line
 
 ```csharp
+public AsciiDocComposer AppendImage(string url, string alt = "")
+```
+Append an AsciiDoc block image line like "image::url[alt]" as a full line at a new line
+
+```csharp
+public AsciiDocComposer AppendImportant(string text)
+```
+Append a single-line AsciiDoc important admonition like "IMPORTANT: text" as a full line at a new line
+
+```csharp
+public AsciiDocComposer AppendInlineImage(string url, string alt = "")
+```
+Append an AsciiDoc inline image like "image:url[alt]"
+
+```csharp
 public AsciiDocComposer AppendItalic(string text)
 ```
 Append the given text wrapped with AsciiDoc italic (emphasis) markers, for example "_text_"
+
+```csharp
+public AsciiDocComposer AppendLabeledItem(string label, string text)
+```
+Append an AsciiDoc labeled (definition) list entry line like "label:: text" as a full line at a new line. An empty item text renders just "label::"
 
 ```csharp
 public AsciiDocComposer AppendLine()
@@ -12517,14 +12602,244 @@ public AsciiDocComposer AppendLine(string text)
 Append the given text followed by a line break. Hides the base `AppendLine(String)` to return the more derived `AsciiDocComposer` type so the AsciiDoc fluent helpers remain reachable when chaining.
 
 ```csharp
-public AsciiDocComposer AppendNumberedItem(string text)
+public AsciiDocComposer AppendLineBreak()
 ```
-Append an AsciiDoc numbered (ordered) list item line like ". item" as a full line at a new line
+Append an AsciiDoc hard line break marker (" +") at the end of the current line WITHOUT a new line; the caller adds the new line
+
+```csharp
+public AsciiDocComposer AppendLink(string text, string url)
+```
+Append an AsciiDoc link like "link:url[text]"
+
+```csharp
+public AsciiDocComposer AppendMonospace(string text)
+```
+Append the given text wrapped with AsciiDoc monospace markers, for example "`text`"
+
+```csharp
+public AsciiDocComposer AppendNote(string text)
+```
+Append a single-line AsciiDoc note admonition like "NOTE: text" as a full line at a new line
+
+```csharp
+public AsciiDocComposer AppendNumberedItem(string text, int level = 1)
+```
+Append an AsciiDoc numbered (ordered) list item line like ". item" as a full line at a new line. The level is the number of '.' characters (clamped to the 1..6 range); level 1 renders ". item" and level 2 renders ".. item"
+
+```csharp
+public AsciiDocComposer AppendOpenBlock(string[] lines)
+```
+Append an AsciiDoc open block delimited by '--' lines containing the given lines. A null or empty lines array emits nothing
+
+```csharp
+public AsciiDocComposer AppendPageBreak()
+```
+Append an AsciiDoc page break line "<<<" as a full line at a new line
+
+```csharp
+public AsciiDocComposer AppendPassthroughBlock(string[] lines)
+```
+Append an AsciiDoc passthrough block delimited by '++++' lines containing the given lines. A null or empty lines array emits nothing
+
+```csharp
+public AsciiDocComposer AppendQuoteAttribution(string text)
+```
+Append an AsciiDoc quote attribution line like "-- text" as a full line at a new line
+
+```csharp
+public AsciiDocComposer AppendSidebarBlock(string[] lines)
+```
+Append an AsciiDoc sidebar block delimited by '****' lines containing the given lines. A null or empty lines array emits nothing
+
+```csharp
+public AsciiDocComposer AppendSourceBlock(string codeText, string langName = "")
+```
+Append an AsciiDoc source block: when the language name is non-empty a '[source,lang]' attribute line is emitted first, followed by the same '----' fenced code block as `AppendBlockCode(String, String)` . An empty language name renders exactly the plain fenced block
+
+```csharp
+public AsciiDocComposer AppendSubscript(string text)
+```
+Append the given text wrapped with AsciiDoc subscript markers, for example "~text~"
+
+```csharp
+public AsciiDocComposer AppendSuperscript(string text)
+```
+Append the given text wrapped with AsciiDoc superscript markers, for example "^text^"
+
+```csharp
+public AsciiDocComposer AppendTableEnd()
+```
+Append an AsciiDoc table end delimiter line "|===" as a full line at a new line
+
+```csharp
+public AsciiDocComposer AppendTableHeaderRow(string[] cells)
+```
+Append the header row of an AsciiDoc table. An AsciiDoc table header is just the first row of the table, so this renders exactly like `AppendTableRow(String[])` ; it is kept as a distinct name for readability
+
+```csharp
+public AsciiDocComposer AppendTableRow(string[] cells)
+```
+Append one AsciiDoc table row line like "| a | b | c" as a full line at a new line. A null or empty cells array emits nothing
+
+```csharp
+public AsciiDocComposer AppendTableStart(string columnSpec = null)
+```
+Append an AsciiDoc table start: an optional '[cols="spec"]' attribute line (when the column specification is non-empty) followed by a '|===' delimiter line, both as full lines at a new line
+
+```csharp
+public AsciiDocComposer AppendTip(string text)
+```
+Append a single-line AsciiDoc tip admonition like "TIP: text" as a full line at a new line
 
 ```csharp
 public AsciiDocComposer AppendTitle(string text)
 ```
 Append an AsciiDoc document title line like "= Title" as a full line at a new line
+
+```csharp
+public AsciiDocComposer AppendWarning(string text)
+```
+Append a single-line AsciiDoc warning admonition like "WARNING: text" as a full line at a new line
+
+```csharp
+public AsciiDocComposer AppendXref(string id, string text)
+```
+Append an AsciiDoc cross-reference like "<<id,text>>"
+
+### AsciiDocUtils
+
+```csharp
+public class AsciiDocUtils
+```
+
+String transformation helpers for AsciiDoc inline and block markup.
+
+**Methods** (extension methods)
+
+```csharp
+public static string ToAsciiDocAdmonitionAttribute(string admonition)
+```
+Create an AsciiDoc admonition block attribute line like "[NOTE]" with the admonition keyword upper-cased.
+
+```csharp
+public static string ToAsciiDocAdmonitionLine(string admonition, string text)
+```
+Create a single-line AsciiDoc admonition like "NOTE: text" with the admonition keyword upper-cased.
+
+```csharp
+public string ToAsciiDocAnchor(this string id, string reftext = "")
+```
+Create an AsciiDoc anchor (reference target) line like "[[id,reftext]]". An empty reftext renders just "[[id]]".
+
+```csharp
+public string ToAsciiDocAttribute(this string name, string value)
+```
+Convert the given name and value into an AsciiDoc document attribute line like ":name: value". An empty value renders just ":name:".
+
+```csharp
+public string ToAsciiDocAttributeReference(this string name)
+```
+Create an AsciiDoc document attribute reference like "{name}".
+
+```csharp
+public string ToAsciiDocBlockTitle(this string title)
+```
+Convert the given text into an AsciiDoc block title line like ".Title".
+
+```csharp
+public string ToAsciiDocBulletItem(this string text, int level = 1)
+```
+Convert the given text into an AsciiDoc bullet list item like "* text". The level is clamped to the 1..6 range; level 1 renders "* item" and level 2 renders "** item".
+
+```csharp
+public string ToAsciiDocChecklistItem(this string text, bool isCompleted = false, int level = 1)
+```
+Convert the given text into an AsciiDoc checklist (task list) item like "* [x] text" or "* [ ] text", with bullet markers repeated per nesting level like bullet items.
+
+```csharp
+public string ToAsciiDocComment(this string text)
+```
+Create an AsciiDoc single-line comment like "// text".
+
+```csharp
+public string ToAsciiDocFootnote(this string text)
+```
+Create an AsciiDoc footnote like "footnote:[text]".
+
+```csharp
+public string ToAsciiDocHighlight(this string text)
+```
+Wrap the given text with AsciiDoc highlight markers, for example "#text#".
+
+```csharp
+public string ToAsciiDocImage(this string url, string alt = "")
+```
+Create an AsciiDoc block image like "image::url[alt]".
+
+```csharp
+public string ToAsciiDocInlineImage(this string url, string alt = "")
+```
+Create an AsciiDoc inline image like "image:url[alt]".
+
+```csharp
+public string ToAsciiDocLabeledItem(this string label, string text)
+```
+Convert the given label and text into an AsciiDoc labeled (definition) list entry like "label:: text". An empty item text renders just "label::".
+
+```csharp
+public static string ToAsciiDocLineBreak()
+```
+Create an AsciiDoc hard line break marker: a space followed by a plus (" +") to append at the end of a line (the caller adds the new line).
+
+```csharp
+public string ToAsciiDocLink(this string text, string url)
+```
+Create an AsciiDoc link like "link:url[text]".
+
+```csharp
+public string ToAsciiDocMonospace(this string text)
+```
+Wrap the given text with AsciiDoc monospace markers, for example "`text`".
+
+```csharp
+public string ToAsciiDocNumberedItem(this string text, int level = 1)
+```
+Convert the given text into an AsciiDoc numbered (ordered) list item like ". text". The level is clamped to the 1..6 range; level 1 renders ". item" and level 2 renders ".. item".
+
+```csharp
+public string ToAsciiDocQuoteAttribution(this string text)
+```
+Create an AsciiDoc quote attribution line like "-- text".
+
+```csharp
+public string ToAsciiDocSourceBlockAttribute(this string langName)
+```
+Create an AsciiDoc source block attribute line like "[source,lang]".
+
+```csharp
+public string ToAsciiDocSubscript(this string text)
+```
+Wrap the given text with AsciiDoc subscript markers, for example "~text~".
+
+```csharp
+public string ToAsciiDocSuperscript(this string text)
+```
+Wrap the given text with AsciiDoc superscript markers, for example "^text^".
+
+```csharp
+public static string ToAsciiDocTableColumnSpec(string columnSpec)
+```
+Create an AsciiDoc table column specification attribute line like "[cols=\"1,2\"]".
+
+```csharp
+public static string ToAsciiDocTableRow(string[] cells)
+```
+Convert the given cells into an AsciiDoc table row line like "| a | b | c". Null or empty cells render as empty strings.
+
+```csharp
+public string ToAsciiDocXref(this string id, string text)
+```
+Create an AsciiDoc cross-reference like "<<id,text>>".
 
 ## `TextComposerLib.Text.Attributes`
 
@@ -13846,9 +14161,34 @@ public MarkdownComposer AppendBlockquote(string text)
 Append a Markdown blockquote line prefixed with "> "
 
 ```csharp
+public MarkdownComposer AppendBlockquoteLines(string[] lines)
+```
+Append a multi-line Markdown blockquote as full lines at a new line: each line is prefixed with "> " and empty lines render as just ">"
+
+```csharp
+public MarkdownComposer AppendBulletItem(string text, int level = 1)
+```
+Append a Markdown bullet list item at a new line, with nesting level support
+
+```csharp
 public MarkdownComposer AppendEmphasis(string text, bool asterisks = false)
 ```
 Append the given text wrapped with Markdown emphasis markers ('_' or '*')
+
+```csharp
+public MarkdownComposer AppendEscaped(string text)
+```
+Append the given text with its Markdown special characters backslash-escaped so it renders literally
+
+```csharp
+public MarkdownComposer AppendFootnote(string label, string text)
+```
+Append a Markdown footnote definition like [^label]: text as a full line at a new line
+
+```csharp
+public MarkdownComposer AppendFootnoteReference(string label)
+```
+Append a Markdown footnote reference like [^label]
 
 ```csharp
 public MarkdownComposer AppendHeader(string text, int level = 1)
@@ -13891,6 +14231,21 @@ public MarkdownComposer AppendInlineLink(string text, string url, string title =
 Append a Markdown inline link like [text](url "title")
 
 ```csharp
+public MarkdownComposer AppendLineBreak()
+```
+Append a Markdown hard line break marker (two trailing spaces) at the end of the current line WITHOUT a new line; the caller adds the new line
+
+```csharp
+public MarkdownComposer AppendNestedBlockquote(string text, int level = 1)
+```
+Append a nested Markdown blockquote line with the given nesting level, like ">> text" at level 2
+
+```csharp
+public MarkdownComposer AppendOrderedItem(string text, int number = 1, int level = 1)
+```
+Append a Markdown ordered list item at a new line, with numbering and nesting level support
+
+```csharp
 public MarkdownComposer AppendReference(string refText, string url, string title = "")
 ```
 Append a Markdown link reference definition like [refText]: url "title" as a full line at a new line
@@ -13931,6 +14286,11 @@ public MarkdownComposer AppendStrongEmphasis(string text, bool asterisks = false
 Append the given text wrapped with Markdown strong emphasis markers ('__' or '**')
 
 ```csharp
+public MarkdownComposer AppendTaskItem(string text, bool isCompleted = false, int level = 1)
+```
+Append a GFM task list item at a new line, with completion state and nesting level support
+
+```csharp
 public MarkdownComposer AppendUnderlinedHeader(string text, int level = 1)
 ```
 Append a Markdown setext (underlined) header at a new line
@@ -13960,14 +14320,34 @@ public string ToMarkdownBlockCode(this string codeText, string langName = "")
 Create a Markdown fenced code block like ```lang ... ```. The code text is placed on its own line between the fences.
 
 ```csharp
-public string ToMarkdownBlockquote(this string text)
+public string ToMarkdownBlockquote(this string text, int level = 1)
 ```
-Create a Markdown blockquote line prefixed with "> ".
+Create a Markdown blockquote line prefixed with "> ". The level is clamped to the 1..6 range; for example "text" at level 2 produces ">> text" followed by a new line.
+
+```csharp
+public string ToMarkdownBulletItem(this string text, int level = 1)
+```
+Convert the given text into a Markdown bullet list item like "- text". The level is clamped to the 1..6 range and nested levels are indented 2 spaces per level beyond 1.
 
 ```csharp
 public string ToMarkdownEmphasis(this string text, bool asterisks = false)
 ```
 Wrap the given text with Markdown emphasis markers ('_' by default, or '*' when asterisks is true). For example "text" becomes "_text_".
+
+```csharp
+public string ToMarkdownEscaped(this string text)
+```
+Backslash-escape the Markdown special characters of the given text so arbitrary text renders literally. The backslash is escaped first, then each of ` * _ { } [ ] ( ) # + - . ! | < >.
+
+```csharp
+public string ToMarkdownFootnote(this string label, string text)
+```
+Create a Markdown footnote definition line like [^label]: text.
+
+```csharp
+public string ToMarkdownFootnoteReference(this string label)
+```
+Create a Markdown footnote reference like [^label].
 
 ```csharp
 public string ToMarkdownHeader(this string text, int level = 1)
@@ -14008,6 +14388,16 @@ Create a Markdown inline image like ![text](url "title").
 public string ToMarkdownInlineLink(this string text, string url, string title = "")
 ```
 Create a Markdown inline link like [text](url "title").
+
+```csharp
+public static string ToMarkdownLineBreak()
+```
+Create a Markdown hard line break marker: exactly two trailing spaces to append at the end of a line (the caller adds the new line).
+
+```csharp
+public string ToMarkdownOrderedItem(this string text, int number = 1, int level = 1)
+```
+Convert the given text into a Markdown ordered list item like "1. text". The level is clamped to the 1..6 range and nested levels are indented 3 spaces per level beyond 1.
 
 ```csharp
 public string ToMarkdownReference(this string refText, string url, string title = "")
@@ -14060,6 +14450,11 @@ public static MarkdownTable ToMarkdownTable<T>(T[] items)
 ```csharp
 public MarkdownTable ToMarkdownTable<T>(this IEnumerable<T> items, bool useAsColumnTitles)
 ```
+
+```csharp
+public string ToMarkdownTaskItem(this string text, bool isCompleted = false, int level = 1)
+```
+Convert the given text into a GFM task list item like "- [x] text" or "- [ ] text". The level is clamped to the 1..6 range and nested levels are indented 2 spaces per level beyond 1 like bullet items.
 
 ```csharp
 public string ToMarkdownUnderlinedHeader(this string text, int level = 1)
@@ -14168,17 +14563,17 @@ A single column of a `MarkdownTable` : a list of cell texts with a name, an opti
 | `public int ColumnIndex { get; }` | The order of this column inside its parent table |
 | `public string ColumnName { get; }` | The unique name of this column inside its parent table |
 | `public string ColumnTitle { get; set; }` | The title text rendered in the title row of the table |
-| `public IEnumerable<string> MarkdownItems { get; }` | The cell texts of this column, each padded to the column's Markdown width |
+| `public IEnumerable<string> MarkdownItems { get; }` | The cell texts of this column, each escaped for safe rendering inside a table row and padded to the column's Markdown width |
 | `public string MarkdownSeparator { get; }` | The alignment separator row text of this column, like ":---:" for centered cells |
-| `public string MarkdownTitle { get; }` | The title of this column padded to the column's Markdown width |
-| `public int MarkdownWidth { get; }` | The rendered width of this column: the maximum of 5, the title length, and the longest non-empty cell length |
+| `public string MarkdownTitle { get; }` | The title of this column, escaped for safe rendering inside a table row and padded to the column's Markdown width |
+| `public int MarkdownWidth { get; }` | The rendered width of this column: the maximum of 5, the title length, and the longest non-empty escaped cell length (widths are computed from the escaped text that is actually rendered) |
 
 **Methods**
 
 ```csharp
 public string MarkdownItem(int index)
 ```
-Get the cell text at the given row index padded to the column's Markdown width; out-of-range rows render as spaces
+Get the cell text at the given row index, escaped for safe rendering inside a table row and padded to the column's Markdown width; out-of-range rows render as spaces
 
 ### MarkdownTableColumnAlignment
 

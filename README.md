@@ -65,7 +65,7 @@ md.AppendInlineLink("Docs", "https://example.com");
 | --- | --- |
 | **Linear composition** | Line-oriented builder with indentation, line headers (timestamps, counters), and multi-line-aware appending |
 | **Structured lists** | List / stack / queue / priority-queue / dictionary / sequence composers with shared separator & affix model |
-| **Documents** | Fluent `MarkdownComposer` and `AsciiDocComposer`; Markdown tables from arrays |
+| **Documents** | Fluent `MarkdownComposer` (CommonMark + GFM: lists, task items, blockquotes, footnotes, tables, escaping) and a comprehensive `AsciiDocComposer` (admonitions, source/example/sidebar/quote blocks, tables, xrefs, attributes, checklists) |
 | **Templates** | `ParametricTextComposer` with named placeholders and multi-line value alignment |
 | **Code injection** | `RegionComposer`: parse marked slot regions, regenerate content, preserve surrounding code and indentation |
 | **Text transformation** | `MappingComposer`: split text into marked/unmarked segments, transform, recombine |

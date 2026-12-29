@@ -45,15 +45,19 @@ public sealed class MarkdownTableColumn : List<string>
 
     /// <summary>
     /// The rendered width of this column: the maximum of 5, the title length, and the
-    /// longest non-empty cell length
+    /// longest non-empty escaped cell length (widths are computed from the escaped text
+    /// that is actually rendered)
     /// </summary>
     public int MarkdownWidth
     {
         get
         {
-            var minWidth = Math.Max(5, string.IsNullOrEmpty(ColumnTitle) ? 0 : ColumnTitle.Length);
+            var minWidth = Math.Max(5, string.IsNullOrEmpty(ColumnTitle) ? 0 : EscapeCellText(ColumnTitle).Length);
 
-            var items = this.Where(s => !string.IsNullOrEmpty(s)).ToArray();
+            var items = this
+                .Select(s => EscapeCellText(s))
+                .Where(s => !string.IsNullOrEmpty(s))
+                .ToArray();
 
             return items.Length == 0
                 ? minWidth
@@ -62,10 +66,11 @@ public sealed class MarkdownTableColumn : List<string>
     }
 
     /// <summary>
-    /// The title of this column padded to the column's Markdown width
+    /// The title of this column, escaped for safe rendering inside a table row and
+    /// padded to the column's Markdown width
     /// </summary>
     public string MarkdownTitle
-        => ColumnTitle.PadRight(MarkdownWidth, ' ');
+        => EscapeCellText(ColumnTitle).PadRight(MarkdownWidth, ' ');
 
     /// <summary>
     /// The alignment separator row text of this column, like ":---:" for centered cells
@@ -85,10 +90,11 @@ public sealed class MarkdownTableColumn : List<string>
     }
 
     /// <summary>
-    /// The cell texts of this column, each padded to the column's Markdown width
+    /// The cell texts of this column, each escaped for safe rendering inside a table row
+    /// and padded to the column's Markdown width
     /// </summary>
     public IEnumerable<string> MarkdownItems
-        => this.Select(s => (s ?? string.Empty).PadRight(MarkdownWidth));
+        => this.Select(s => EscapeCellText(s).PadRight(MarkdownWidth));
 
 
     internal MarkdownTableColumn(int index, string name, string title = "")
@@ -103,17 +109,34 @@ public sealed class MarkdownTableColumn : List<string>
 
 
     /// <summary>
-    /// Get the cell text at the given row index padded to the column's Markdown width;
-    /// out-of-range rows render as spaces
+    /// Escape the given cell text for safe rendering inside a Markdown table row: each
+    /// new line (or carriage-return new-line pair) becomes a &lt;br&gt; tag, each pipe is
+    /// backslash-escaped, and null becomes the empty string
+    /// </summary>
+    /// <param name="text">The raw cell text</param>
+    /// <returns>The escaped cell text</returns>
+    private static string EscapeCellText(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return string.Empty;
+
+        return text
+            .Replace("\r\n", "<br>")
+            .Replace("\n", "<br>")
+            .Replace("|", "\\|");
+    }
+
+    /// <summary>
+    /// Get the cell text at the given row index, escaped for safe rendering inside a table
+    /// row and padded to the column's Markdown width; out-of-range rows render as spaces
     /// </summary>
     /// <param name="index">The row index of the cell</param>
-    /// <returns>The padded cell text</returns>
+    /// <returns>The padded escaped cell text</returns>
     public string MarkdownItem(int index)
     {
-        var text = 
-            (index < 0 || index >= Count) 
-                ? string.Empty 
-                : (this[index] ?? string.Empty);
+        var text =
+            (index < 0 || index >= Count)
+                ? string.Empty
+                : EscapeCellText(this[index]);
 
         return text.PadRight(MarkdownWidth);
     }

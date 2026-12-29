@@ -8,7 +8,7 @@
 
     <!--Package identity: continues the TextComposerLib package on nuget.org (previous release 1.0.5, 2018)-->
     <PackageId>TextComposerLib</PackageId>
-    <Version>2.0.0</Version>
+    <Version>2.1.0</Version>
     <Title>TextComposerLib</Title>
     <Authors>Ahmad Eid</Authors>
     <Copyright>Copyright © Ahmad Eid 2016-2026</Copyright>
@@ -31,10 +31,15 @@
     <!--Ship the XML API documentation file with the package-->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
 
-    <!--Release notes for version 2-->
-    <PackageReleaseNotes>Version 2.0.0 - complete code-review revision of the library:
-- 73+ bug fixes covering every critical and major defect found in the review, each guarded by a regression test (bit-manipulation width edges, index-set edge cases, text-composer output defects, culture-sensitive number formatting, combinatorics overflow, and more)
-- New xUnit validation suite: 722 passing tests
+    <!--Release notes for version 2.1-->
+    <PackageReleaseNotes>Version 2.1.0 - comprehensive Markdown and AsciiDoc support:
+- MarkdownComposer: bullet/ordered/task list items with nesting, multi-line and nested blockquotes, footnotes (GFM), hard line breaks, and text escaping; MarkdownTable cells now escape pipes and newlines
+- AsciiDocComposer: full feature coverage - source blocks with language, block titles, admonitions (single-line and block), quote/example/sidebar/open/passthrough/comment blocks, tables, labeled lists, ordered-list nesting, checklists, inline monospace/highlight/superscript/subscript/footnotes, links, images, xrefs, anchors, document attributes, page breaks, and hard line breaks
+- Documentation: professional README, verified User Guide, and generated full Public API Reference (all shipped in the package)
+
+Version 2.0.0 - complete code-review revision of the library:
+- 73+ bug fixes covering every critical and major defect found in the review, each guarded by a regression test (bit-manipulation width edges, set-operation edge cases, text-composer output defects, culture-sensitive number formatting, combinatorics overflow, and more)
+- New xUnit validation suite (722 tests at 2.0.0)
 - Full XML API documentation (~4,450 doc comments) shipped with the package
 - All review recommendations applied: UTF-8 default encoding, platform-neutral path separators, thread-safe text-expression parsing, per-thread JavaScript default composer, immutable static parametric templates, IndexBitSet encapsulation, aligned bit-utils APIs with full-width-safe masks, IndexSet-SmallIndexSet conversions, completed TreeTextComposer/AsciiDocComposer/TableComposer, common ITextComposer interface, EventLog explicit-stack semantics, compiled-regex caching, culture-invariant formatting, converted to a class library
 - Nullable-annotation complete: builds with 0 warnings

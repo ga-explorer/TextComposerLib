@@ -11,6 +11,13 @@ namespace TextComposerLib.Text.Markdown;
 public static class MarkdownUtils
 {
     /// <summary>
+    /// The characters backslash-escaped by <see cref="ToMarkdownEscaped"/>: the backslash
+    /// itself followed by the Markdown special characters
+    /// </summary>
+    private const string MarkdownEscapedChars = "\\`*_{}[]()#+-.!|<>";
+
+
+    /// <summary>
     /// Convert the given text into a Markdown ATX header line. The level is clamped to the 1..6 range; for example "Title" at level 2 produces "## Title" followed by a new line.
     /// </summary>
     /// <param name="text">The header text</param>
@@ -344,18 +351,164 @@ public static class MarkdownUtils
     }
 
     /// <summary>
-    /// Create a Markdown blockquote line prefixed with "> ".
+    /// Create a Markdown blockquote line prefixed with "> ". The level is clamped to the 1..6 range; for example "text" at level 2 produces ">> text" followed by a new line.
     /// </summary>
     /// <param name="text">The quoted text</param>
+    /// <param name="level">The nesting level of the blockquote in the 1..6 range</param>
     /// <returns>The blockquote line ending with a new line</returns>
-    public static string ToMarkdownBlockquote(this string text)
+    public static string ToMarkdownBlockquote(this string text, int level = 1)
     {
-        if (string.IsNullOrEmpty(text)) return "> ";
+        if (level < 1)
+            level = 1;
+        else if (level > 6)
+            level = 6;
+
+        if (string.IsNullOrEmpty(text)) return "".PadLeft(level, '>') + " ";
 
         return new StringBuilder()
-            .Append("> ")
+            .Append("".PadLeft(level, '>'))
+            .Append(' ')
             .AppendLine(text)
             .ToString();
+    }
+
+    /// <summary>
+    /// Backslash-escape the Markdown special characters of the given text so arbitrary text renders literally. The backslash is escaped first, then each of ` * _ { } [ ] ( ) # + - . ! | &lt; &gt;.
+    /// </summary>
+    /// <param name="text">The text to escape</param>
+    /// <returns>The escaped text, or an empty string for null input</returns>
+    public static string ToMarkdownEscaped(this string text)
+    {
+        if (string.IsNullOrEmpty(text)) return text ?? string.Empty;
+
+        var s = new StringBuilder(text.Length + 8);
+
+        foreach (var c in text)
+        {
+            //The backslash is handled first like any other special character;
+            //no escaped output character is itself special, so a single pass suffices
+            if (MarkdownEscapedChars.Contains(c))
+                s.Append('\\');
+
+            s.Append(c);
+        }
+
+        return s.ToString();
+    }
+
+    /// <summary>
+    /// Convert the given text into a Markdown bullet list item like "- text". The level is clamped to the 1..6 range and nested levels are indented 2 spaces per level beyond 1.
+    /// </summary>
+    /// <param name="text">The item text</param>
+    /// <param name="level">The nesting level of the item in the 1..6 range</param>
+    /// <returns>The Markdown bullet list item</returns>
+    public static string ToMarkdownBulletItem(this string text, int level = 1)
+    {
+        if (level < 1)
+            level = 1;
+        else if (level > 6)
+            level = 6;
+
+        var itemText = text ?? string.Empty;
+
+        return new StringBuilder(itemText.Length + 14)
+            .Append("".PadLeft(2 * (level - 1), ' '))
+            .Append("- ")
+            .Append(itemText)
+            .ToString();
+    }
+
+    /// <summary>
+    /// Convert the given text into a Markdown ordered list item like "1. text". The level is clamped to the 1..6 range and nested levels are indented 3 spaces per level beyond 1.
+    /// </summary>
+    /// <param name="text">The item text</param>
+    /// <param name="number">The item number rendered before the dot</param>
+    /// <param name="level">The nesting level of the item in the 1..6 range</param>
+    /// <returns>The Markdown ordered list item</returns>
+    public static string ToMarkdownOrderedItem(this string text, int number = 1, int level = 1)
+    {
+        if (level < 1)
+            level = 1;
+        else if (level > 6)
+            level = 6;
+
+        var itemText = text ?? string.Empty;
+
+        return new StringBuilder(itemText.Length + 16)
+            .Append("".PadLeft(3 * (level - 1), ' '))
+            .Append(number)
+            .Append(". ")
+            .Append(itemText)
+            .ToString();
+    }
+
+    /// <summary>
+    /// Convert the given text into a GFM task list item like "- [x] text" or "- [ ] text". The level is clamped to the 1..6 range and nested levels are indented 2 spaces per level beyond 1 like bullet items.
+    /// </summary>
+    /// <param name="text">The item text</param>
+    /// <param name="isCompleted">Render the checked "[x]" marker instead of the unchecked "[ ]" marker</param>
+    /// <param name="level">The nesting level of the item in the 1..6 range</param>
+    /// <returns>The Markdown task list item</returns>
+    public static string ToMarkdownTaskItem(this string text, bool isCompleted = false, int level = 1)
+    {
+        if (level < 1)
+            level = 1;
+        else if (level > 6)
+            level = 6;
+
+        var itemText = text ?? string.Empty;
+
+        return new StringBuilder(itemText.Length + 18)
+            .Append("".PadLeft(2 * (level - 1), ' '))
+            .Append("- ")
+            .Append(isCompleted ? "[x] " : "[ ] ")
+            .Append(itemText)
+            .ToString();
+    }
+
+    /// <summary>
+    /// Create a Markdown footnote reference like [^label].
+    /// </summary>
+    /// <param name="label">The footnote label</param>
+    /// <returns>The footnote reference text, or an empty string for empty input</returns>
+    public static string ToMarkdownFootnoteReference(this string label)
+    {
+        if (string.IsNullOrEmpty(label)) return "";
+
+        return new StringBuilder(label.Length + 4)
+            .Append("[^")
+            .Append(label)
+            .Append(']')
+            .ToString();
+    }
+
+    /// <summary>
+    /// Create a Markdown footnote definition line like [^label]: text.
+    /// </summary>
+    /// <param name="label">The footnote label</param>
+    /// <param name="text">The footnote text</param>
+    /// <returns>The footnote definition line, or an empty string for an empty label</returns>
+    public static string ToMarkdownFootnote(this string label, string text)
+    {
+        if (string.IsNullOrEmpty(label)) return "";
+
+        var footnoteText = text ?? string.Empty;
+
+        return new StringBuilder(label.Length + footnoteText.Length + 6)
+            .Append("[^")
+            .Append(label)
+            .Append("]: ")
+            .Append(footnoteText)
+            .ToString();
+    }
+
+    /// <summary>
+    /// Create a Markdown hard line break marker: exactly two trailing spaces to append at the end of a line (the caller adds the new line).
+    /// </summary>
+    /// <returns>The two-space hard line break marker</returns>
+    public static string ToMarkdownLineBreak()
+    {
+        return "  ";
     }
 
     /// <summary>

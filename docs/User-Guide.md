@@ -194,8 +194,13 @@ Console.WriteLine(jobs.Generate());
 
 ## 5. Markdown and AsciiDoc documents
 
-`MarkdownComposer` and `AsciiDocComposer` are linear composers with fluent markup helpers,
-so everything from section 3 applies to them as well.
+`MarkdownComposer` (CommonMark + GFM) and `AsciiDocComposer` (full AsciiDoc) are linear
+composers with fluent markup helpers, so everything from section 3 applies to them as well.
+
+**Markdown** — headers, emphasis/strong/strikethrough, inline and reference links/images,
+inline code, fenced code blocks, blockquotes (single-line, multi-line, nested), bullet /
+ordered / task lists with nesting, footnotes, hard line breaks, horizontal rules, and text
+escaping:
 
 ```csharp
 using TextComposerLib.Text.Markdown;
@@ -206,29 +211,22 @@ md.AppendHeader("Release Notes", 1);
 md.AppendLineAtNewLine();
 md.AppendStrongEmphasis("version 2", asterisks: true);
 md.AppendLineAtNewLine();
-md.AppendLine("- 70+ bug fixes");        // lists are plain text lines
-md.AppendLine("- 722 passing tests");
+md.AppendBulletItem("70+ bug fixes");
+md.AppendBulletItem("highlights:", 1);
+md.AppendBulletItem("new Markdown and AsciiDoc composers", 2);   // nested item
+md.AppendTaskItem("review the guide", isCompleted: true);
+md.AppendTaskItem("ship the release");
+md.AppendBlockquoteLines("Everything passed.", "No regressions.");
+md.AppendFootnoteReference("1");
+md.AppendLineAtNewLine();
+md.AppendFootnote("1", "As verified by the 825-test suite.");
 md.AppendBlockCode("dotnet test", "bash");
 md.AppendInlineLink("Read the docs", "https://example.com/docs");
-
-Console.WriteLine(md);
+md.AppendEscaped("literal *stars* and |pipes|");   // renders as-is
 ```
 
-The AsciiDoc composer mirrors this for AsciiDoc syntax:
-
-```csharp
-using TextComposerLib.Text.AsciiDoc;
-
-var adoc = new AsciiDocComposer();
-
-adoc.AppendTitle("Sample Document")
-    .AppendHeading("Overview", 2)
-    .AppendBulletItem("first point")
-    .AppendBold("important")
-    .AppendBlockCode("SELECT 1;", "sql");
-```
-
-Markdown **tables** can be built directly from data:
+Markdown **tables** can be built directly from data (cells containing `|` or line breaks
+are escaped automatically):
 
 ```csharp
 using TextComposerLib.Text.Markdown;
@@ -237,6 +235,40 @@ var table = new[,] { { "Name", "Version" }, { "TextComposerLib", "2.0" }, { "Iro
     .ToMarkdownTable();
 
 Console.WriteLine(table);
+```
+
+**AsciiDoc** — the composer covers the full format: document titles and section headings,
+document attributes, admonitions (single-line and block style), all delimited blocks
+(source, example, sidebar, quote, open, passthrough, comment), bullet / numbered /
+checklist / labeled lists with nesting, tables, inline markup (bold, italic, monospace,
+highlight, super/subscript, footnotes), links, images, cross-references, anchors, hard
+line breaks, and page breaks:
+
+```csharp
+using TextComposerLib.Text.AsciiDoc;
+
+var adoc = new AsciiDocComposer();
+
+adoc.AppendTitle("Sample Document")
+    .AppendAttribute("author", "Jane Doe")
+    .AppendHeading("Overview", 2);
+
+adoc.AppendLine("This document has *bold*, _italic_ and `mono` text.");
+adoc.AppendBulletItem("top item");
+adoc.AppendBulletItem("nested item", 2);
+adoc.AppendChecklistItem("done task", isCompleted: true);
+adoc.AppendSourceBlock("var x = 1;", "js");        // [source,js] + ---- fence
+adoc.AppendNote("Check the variable above.");
+adoc.AppendBlockquoteLines("Quote line 1", "Quote line 2");
+adoc.AppendQuoteAttribution("Jane Doe");
+
+adoc.AppendTableStart("2,1");                      // [cols="2,1"] + |===
+adoc.AppendTableHeaderRow("Name", "Value");
+adoc.AppendTableRow("alpha", "1");
+adoc.AppendTableEnd();
+
+adoc.AppendXref("overview", "back to top");        // <<overview,back to top>>
+adoc.AppendPageBreak();
 ```
 
 ## 6. Parametric templates

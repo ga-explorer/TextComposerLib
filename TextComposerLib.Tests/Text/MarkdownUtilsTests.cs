@@ -177,4 +177,197 @@ public class MarkdownUtilsTests
         Assert.False(table.TryGetColumn("missing", out var missing));
         Assert.Null(missing);
     }
+
+    [Fact]
+    public void ToMarkdownEscaped_EscapesEverySpecialCharacter()
+    {
+        //The backslash plus every Markdown special character of the escape set
+        const string specialChars = "\\`*_{}[]()#+-.!|<>";
+
+        var expected = string.Concat(specialChars.Select(c => "\\" + c));
+
+        Assert.Equal(expected, specialChars.ToMarkdownEscaped());
+    }
+
+    [Fact]
+    public void ToMarkdownEscaped_MixedText()
+    {
+        Assert.Equal("a\\_b \\*c\\* \\|d\\|", "a_b *c* |d|".ToMarkdownEscaped());
+    }
+
+    [Fact]
+    public void ToMarkdownEscaped_PlainTextIsUnchanged()
+    {
+        Assert.Equal("hello world 123:", "hello world 123:".ToMarkdownEscaped());
+    }
+
+    [Fact]
+    public void ToMarkdownEscaped_NullAndEmptyReturnEmpty()
+    {
+        Assert.Equal(string.Empty, MarkdownUtils.ToMarkdownEscaped(null!));
+        Assert.Equal(string.Empty, string.Empty.ToMarkdownEscaped());
+    }
+
+    [Fact]
+    public void ToMarkdownBulletItem_Level1()
+    {
+        Assert.Equal("- item", "item".ToMarkdownBulletItem());
+    }
+
+    [Fact]
+    public void ToMarkdownBulletItem_Level2()
+    {
+        Assert.Equal("  - item", "item".ToMarkdownBulletItem(2));
+    }
+
+    [Theory]
+    [InlineData(0, "")]
+    [InlineData(1, "")]
+    [InlineData(2, "  ")]
+    [InlineData(3, "    ")]
+    [InlineData(6, "          ")]
+    [InlineData(9, "          ")]
+    public void ToMarkdownBulletItem_LevelIsClampedToRange(int level, string expectedIndent)
+    {
+        Assert.Equal(expectedIndent + "- item", "item".ToMarkdownBulletItem(level));
+    }
+
+    [Fact]
+    public void ToMarkdownOrderedItem_DefaultNumberAndLevel()
+    {
+        Assert.Equal("1. item", "item".ToMarkdownOrderedItem());
+    }
+
+    [Fact]
+    public void ToMarkdownOrderedItem_CustomNumber()
+    {
+        Assert.Equal("3. item", "item".ToMarkdownOrderedItem(3));
+    }
+
+    [Fact]
+    public void ToMarkdownOrderedItem_Level2()
+    {
+        Assert.Equal("   1. item", "item".ToMarkdownOrderedItem(1, 2));
+    }
+
+    [Fact]
+    public void ToMarkdownOrderedItem_NumberAndLevel2()
+    {
+        Assert.Equal("   5. item", "item".ToMarkdownOrderedItem(5, 2));
+    }
+
+    [Theory]
+    [InlineData(0, "")]
+    [InlineData(1, "")]
+    [InlineData(2, "   ")]
+    [InlineData(6, "               ")]
+    [InlineData(9, "               ")]
+    public void ToMarkdownOrderedItem_LevelIsClampedToRange(int level, string expectedIndent)
+    {
+        Assert.Equal(expectedIndent + "2. item", "item".ToMarkdownOrderedItem(2, level));
+    }
+
+    [Fact]
+    public void ToMarkdownTaskItem_NotCompleted()
+    {
+        Assert.Equal("- [ ] item", "item".ToMarkdownTaskItem());
+    }
+
+    [Fact]
+    public void ToMarkdownTaskItem_Completed()
+    {
+        Assert.Equal("- [x] item", "item".ToMarkdownTaskItem(true));
+    }
+
+    [Fact]
+    public void ToMarkdownTaskItem_CompletedLevel2()
+    {
+        Assert.Equal("  - [x] item", "item".ToMarkdownTaskItem(true, 2));
+    }
+
+    [Fact]
+    public void ToMarkdownTaskItem_NotCompletedLevel3()
+    {
+        Assert.Equal("    - [ ] item", "item".ToMarkdownTaskItem(false, 3));
+    }
+
+    [Fact]
+    public void ToMarkdownFootnoteReference_()
+    {
+        Assert.Equal("[^1]", "1".ToMarkdownFootnoteReference());
+    }
+
+    [Fact]
+    public void ToMarkdownFootnoteReference_NoteLabel()
+    {
+        Assert.Equal("[^note]", "note".ToMarkdownFootnoteReference());
+    }
+
+    [Fact]
+    public void ToMarkdownFootnote_()
+    {
+        Assert.Equal("[^1]: the footnote text", "1".ToMarkdownFootnote("the footnote text"));
+    }
+
+    [Fact]
+    public void ToMarkdownFootnote_NoteLabel()
+    {
+        Assert.Equal("[^note]: the footnote text", "note".ToMarkdownFootnote("the footnote text"));
+    }
+
+    [Fact]
+    public void ToMarkdownLineBreak_ReturnsExactlyTwoSpaces()
+    {
+        Assert.Equal("  ", MarkdownUtils.ToMarkdownLineBreak());
+    }
+
+    [Fact]
+    public void ToMarkdownBlockquote_Level1_IsUnchanged()
+    {
+        Assert.Equal("> text" + Environment.NewLine, "text".ToMarkdownBlockquote());
+        Assert.Equal("> ", string.Empty.ToMarkdownBlockquote());
+    }
+
+    [Fact]
+    public void ToMarkdownBlockquote_Level2()
+    {
+        Assert.Equal(">> text" + Environment.NewLine, "text".ToMarkdownBlockquote(2));
+    }
+
+    [Theory]
+    [InlineData(0, ">")]
+    [InlineData(1, ">")]
+    [InlineData(2, ">>")]
+    [InlineData(6, ">>>>>>")]
+    [InlineData(9, ">>>>>>")]
+    public void ToMarkdownBlockquote_LevelIsClampedToRange(int level, string expectedPrefix)
+    {
+        Assert.Equal(
+            expectedPrefix + " text" + Environment.NewLine,
+            "text".ToMarkdownBlockquote(level)
+        );
+    }
+
+    [Fact]
+    public void MarkdownTable_CellWithPipe_IsEscapedInRenderedRows()
+    {
+        var table = MarkdownUtils.ToMarkdownTable("a|b", "c");
+
+        var text = table.ToString();
+
+        //The pipe is escaped and the column width is computed from the escaped text
+        Assert.Contains("|a\\|b |", text);
+        Assert.Contains("|c    |", text);
+    }
+
+    [Fact]
+    public void MarkdownTable_CellWithNewLines_BecomesBrTags()
+    {
+        var table = MarkdownUtils.ToMarkdownTable("a\r\nb", "c\nd");
+
+        var text = table.ToString();
+
+        Assert.Contains("|a<br>b|", text);
+        Assert.Contains("|c<br>d|", text);
+    }
 }
